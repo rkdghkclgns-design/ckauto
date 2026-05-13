@@ -1,0 +1,19 @@
+{
+  "name": "ckauto",
+  "version": "1.0.0",
+  "private": true,
+  "description": "씨케이오토(주) 결산자동화 - 웹 버전",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "file-saver": "^2.0.5"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}

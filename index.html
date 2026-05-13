@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>씨케이오토(주) 결산자동화</title>
+  <meta name="description" content="일일마감(보령·본사) → 월마감/결산보고 자동 생성기 (웹 버전)" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231F4E78'/%3E%3Ctext x='50' y='65' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold' font-size='40'%3ECK%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">CK</span>
+      <div>
+        <h1>씨케이오토(주) 결산자동화</h1>
+        <p class="subtitle">일일마감 → 월마감 / 결산보고 자동 생성 (웹 버전)</p>
+      </div>
+      <span class="badge-web">웹 · 100% 클라이언트 처리</span>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="step">
+      <h2><span class="badge">1</span> 일일마감 파일 등록</h2>
+      <p class="muted">보령과 본사의 일일마감 엑셀 파일을 각각 등록하세요. 파일은 서버로 전송되지 않고 브라우저 내에서만 처리됩니다.</p>
+
+      <div class="file-grid">
+        <div class="file-card" id="card-boryeong">
+          <div class="file-card-header">
+            <span class="dot dot-boryeong"></span>
+            <h3>보령 일일마감</h3>
+          </div>
+          <p class="hint">예: 26.04월 보령 일일마감.xlsx</p>
+          <div class="file-status" id="status-boryeong">
+            <span class="status-icon">○</span>
+            <span class="status-text">미등록</span>
+          </div>
+          <div class="file-actions">
+            <label class="btn btn-secondary">
+              <input type="file" data-pick="보령" accept=".xlsx,.xlsm" hidden />
+              파일 선택
+            </label>
+            <button class="btn btn-ghost" data-clear="보령" disabled>해제</button>
+          </div>
+        </div>
+
+        <div class="file-card" id="card-hq">
+          <div class="file-card-header">
+            <span class="dot dot-hq"></span>
+            <h3>본사 일일마감</h3>
+          </div>
+          <p class="hint">예: 26.04월 본사 일일마감.xlsx</p>
+          <div class="file-status" id="status-hq">
+            <span class="status-icon">○</span>
+            <span class="status-text">미등록</span>
+          </div>
+          <div class="file-actions">
+            <label class="btn btn-secondary">
+              <input type="file" data-pick="본사" accept=".xlsx,.xlsm" hidden />
+              파일 선택
+            </label>
+            <button class="btn btn-ghost" data-clear="본사" disabled>해제</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="month-row">
+        <label>대상 월:</label>
+        <select id="month-select" aria-label="대상 월">
+          <option value="1월">1월</option>
+          <option value="2월">2월</option>
+          <option value="3월">3월</option>
+          <option value="4월" selected>4월</option>
+          <option value="5월">5월</option>
+          <option value="6월">6월</option>
+          <option value="7월">7월</option>
+          <option value="8월">8월</option>
+          <option value="9월">9월</option>
+          <option value="10월">10월</option>
+          <option value="11월">11월</option>
+          <option value="12월">12월</option>
+        </select>
+        <span class="muted small">결산보고/월마감 파일명·시트명에 사용됩니다.</span>
+      </div>
+
+      <details class="template-row">
+        <summary>고급: 양식(템플릿) 변경하기</summary>
+        <p class="muted small">기본 내장 템플릿을 사용합니다. 양식이 바뀐 경우, 새 템플릿 xlsx를 지정하면 변경 사항이 자동 반영됩니다.</p>
+        <div class="template-grid">
+          <div class="template-card" id="card-tpl-monthly">
+            <h4>월마감 양식</h4>
+            <div class="template-status" id="status-tpl-monthly">기본 내장 템플릿 사용 중</div>
+            <div class="template-actions">
+              <label class="btn btn-ghost">
+                <input type="file" data-pick-tpl="월마감" accept=".xlsx" hidden />
+                템플릿 선택
+              </label>
+              <button class="btn btn-ghost" data-reset-tpl="월마감">기본값</button>
+            </div>
+          </div>
+          <div class="template-card" id="card-tpl-settlement">
+            <h4>결산보고 양식</h4>
+            <div class="template-status" id="status-tpl-settlement">기본 내장 템플릿 사용 중</div>
+            <div class="template-actions">
+              <label class="btn btn-ghost">
+                <input type="file" data-pick-tpl="결산보고" accept=".xlsx" hidden />
+                템플릿 선택
+              </label>
+              <button class="btn btn-ghost" data-reset-tpl="결산보고">기본값</button>
+            </div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="step">
+      <h2><span class="badge">2</span> 생성</h2>
+      <div class="action-grid">
+        <div class="action-card">
+          <h3>📊 월마감 자료 생성</h3>
+          <p>두 일일마감의 전체 거래내역을 하나의 월마감 파일로 통합합니다.<br/>(시트: 보령월, 본사월, 요약)</p>
+          <button id="btn-monthly" class="btn btn-primary" disabled>월마감 다운로드</button>
+        </div>
+        <div class="action-card">
+          <h3>📋 결산보고 생성</h3>
+          <p>매핑표에 따라 계정항목을 분류·합산하여 결산보고 양식으로 산출합니다.</p>
+          <button id="btn-settlement" class="btn btn-primary" disabled>결산보고 다운로드</button>
+          <p class="warn-msg" id="settlement-warn">두 일일마감 파일이 모두 등록되어야 활성화됩니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="step result-section" id="result-section" style="display:none;">
+      <h2><span class="badge">✓</span> 결과</h2>
+      <div id="result-content"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© 2026 씨케이오토(주)</span>
+    <span class="version">v1.0.0 (web)</span>
+  </footer>
+
+  <div id="overlay" class="overlay" style="display:none;">
+    <div class="overlay-card">
+      <div class="spinner"></div>
+      <p id="overlay-message">처리 중...</p>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
